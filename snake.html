@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Snake Game</title>
+  <style>
+    body { text-align: center; font-family: Arial; }
+    canvas { background: black; }
+  </style>
+</head>
+<body>
+
+<h2>Snake Game</h2>
+<p>Use W A S D to move</p>
+<canvas id="game" width="800" height="400"></canvas>
+<p id="score"></p>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const width = 80;
+const height = 20;
+const cellSize = 10;
+
+let x = width / 2;
+let y = height / 2;
+let fruitX = Math.floor(Math.random() * width);
+let fruitY = Math.floor(Math.random() * height);
+
+let tail = [];
+let tailLen = 0;
+
+let dir = "STOP";
+let score = 0;
+let gameOver = false;
+
+// Input (WASD)
+document.addEventListener("keydown", (e) => {
+  if (e.key === "a") dir = "LEFT";
+  if (e.key === "d") dir = "RIGHT";
+  if (e.key === "w") dir = "UP";
+  if (e.key === "s") dir = "DOWN";
+});
+
+// Game loop
+function update() {
+  if (gameOver) return;
+
+  // move tail
+  tail.unshift({x, y});
+  if (tail.length > tailLen) tail.pop();
+
+  // move head
+  if (dir === "LEFT") x--;
+  if (dir === "RIGHT") x++;
+  if (dir === "UP") y--;
+  if (dir === "DOWN") y++;
+
+  // wall collision
+  if (x < 0 || x >= width || y < 0 || y >= height) {
+    gameOver = true;
+  }
+
+  // self collision
+  for (let t of tail) {
+    if (t.x === x && t.y === y) {
+      gameOver = true;
+    }
+  }
+
+  // food
+  if (x === fruitX && y === fruitY) {
+    score += 10;
+    fruitX = Math.floor(Math.random() * width);
+    fruitY = Math.floor(Math.random() * height);
+    tailLen++;
+  }
+
+  draw();
+}
+
+// Draw game
+function draw() {
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // snake head
+  ctx.fillStyle = "lime";
+  ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+
+  // tail
+  ctx.fillStyle = "green";
+  for (let t of tail) {
+    ctx.fillRect(t.x * cellSize, t.y * cellSize, cellSize, cellSize);
+  }
+
+  // fruit
+  ctx.fillStyle = "red";
+  ctx.fillRect(fruitX * cellSize, fruitY * cellSize, cellSize, cellSize);
+
+  document.getElementById("score").innerText = "Score: " + score;
+
+  if (gameOver) {
+    ctx.fillStyle = "white";
+    ctx.fillText("GAME OVER", 350, 200);
+  }
+}
+
+// speed (similar to your difficulty)
+setInterval(update, 100);
+</script>
+
+</body>
+</html>
